@@ -133,7 +133,25 @@ const initialProducts = [
   { category: 'Aseo del Hogar', name: 'Detergente Líquido Dersa 4000ml', price: 12500 },
   { category: 'Despensa y Abarrotes', name: 'Sardina Brisas de Mar (Lata)', price: 3000 },
   { category: 'Dulces y Paquetes', name: 'Galleta Oreo Chocolate', price: 1500 },
-  { category: 'Dulces y Paquetes', name: 'Galleta Oreo Cookies and Cream', price: 1500 }
+  { category: 'Dulces y Paquetes', name: 'Galleta Oreo Cookies and Cream', price: 1500 },
+  { category: 'Aseo Personal', name: 'Pañales Huggies Etapa 4 XL (Unidad)', price: 1200 },
+  { category: 'Aseo del Hogar', name: 'Detergente Ultrex Manzana 125gr', price: 1000 },
+  { category: 'Despensa y Abarrotes', name: 'Café Sello Rojo 212gr', price: 12500 },
+  { category: 'Despensa y Abarrotes', name: 'Café Sello Rojo 425gr', price: 23500 },
+  { category: 'Dulces y Paquetes', name: 'Galleta Saltín Noel Queso y Mantequilla Taco', price: 3200 },
+  { category: 'Dulces y Paquetes', name: 'Galleta Tosh Miel (Paquete)', price: 1200 },
+  { category: 'Despensa y Abarrotes', name: 'Atún Del Pacífico Lomito Aceite 175gr', price: 4300 },
+  { category: 'Aseo del Hogar', name: 'Jabón DeterK Floral 950gr', price: 8000 },
+  { category: 'Despensa y Abarrotes', name: 'Spaghetti Doria Clásica 125g', price: 1300 },
+  { category: 'Dulces y Paquetes', name: 'Galleta Noel Tipo Leche (Paquete)', price: 500 },
+  { category: 'Dulces y Paquetes', name: 'Chocolatina Jumbo Flow XS 9gr', price: 500 },
+  { category: 'Gaseosas e Hidratantes', name: 'Gatorlit Maracuyá 620ml', price: 3900 },
+  { category: 'Gaseosas e Hidratantes', name: 'Jugo Hit Frutas Tropicales 1 Litro PET', price: 5500 },
+  { category: 'Despensa y Abarrotes', name: 'Arroz Florhuila 500gr', price: 2300 },
+  { category: 'Aseo Personal', name: 'Shampoo AOR Cebolla 500ml', price: 24500 },
+  { category: 'Aseo Personal', name: 'Shampoo AOR Argán 500ml', price: 24500 },
+  { category: 'Aseo del Hogar', name: 'Aromax Lavanda 180ml', price: 2000 },
+  { category: 'Despensa y Abarrotes', name: 'Sardina Paketi Tomate 155gr', price: 3300 }
 ]
 
 async function main() {
