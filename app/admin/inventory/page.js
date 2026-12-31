@@ -18,6 +18,19 @@ const getCategoryColor = (cat) => CATEGORY_COLORS[cat] || '#475569';
 const normalizeText = (str = '') =>
   String(str).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
+// Notificar al POS y otras pestañas abiertas que el inventario cambió
+const notifyInventoryUpdated = () => {
+  try {
+    const ts = String(Date.now());
+    localStorage.setItem('tienda_inventory_updated', ts);
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel('tienda_inventory_sync');
+      ch.postMessage({ type: 'PRODUCTS_UPDATED', at: ts });
+      ch.close();
+    }
+  } catch (e) {}
+};
+
 export default function InventoryManager() {
   const router = useRouter();
   const [products, setProducts] = useState([]);
@@ -97,6 +110,7 @@ export default function InventoryManager() {
       const data = await res.json();
       if (!res.ok) { alert('Error: ' + (data.error || 'Error desconocido')); setSaving(false); return; }
       setShowModal(false);
+      notifyInventoryUpdated();
       await fetchProducts();
     } catch (err) { alert('Error de conexión: ' + err.message); }
     setSaving(false);
@@ -108,7 +122,10 @@ export default function InventoryManager() {
     try {
       const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
       if (!res.ok) { const d = await res.json(); alert('Error: ' + (d.error || 'Error desconocido')); }
-      else await fetchProducts();
+      else {
+        notifyInventoryUpdated();
+        await fetchProducts();
+      }
     } catch (err) { alert('Error: ' + err.message); }
     setDeleting(null);
   };

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 
 // Extrae la unidad del nombre: "Papa (Kilo)" → "Kilo", "Cilantro (Atado)" → "Atado"
@@ -24,6 +24,7 @@ export default function POS() {
   const [search, setSearch] = useState('');
   const [cart, setCart] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('Todas');
 
@@ -76,11 +77,73 @@ export default function POS() {
     localStorage.setItem('tienda_open_tickets', JSON.stringify(openTickets));
   }, [openTickets]);
 
-  useEffect(() => {
-    fetch('/api/products?t=' + Date.now(), { cache: 'no-store' })
-      .then(res => res.json())
-      .then(data => { setProducts(data); setLoading(false); });
+  const loadProducts = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setRefreshing(true);
+    try {
+      const res = await fetch('/api/products?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        setProducts(data);
+        // Mantener el carrito intacto pero con precio/stock actualizados si cambió algún producto
+        setCart(prev =>
+          prev.map(item => {
+            const fresh = data.find(p => p.id === item.product.id);
+            return fresh ? { ...item, product: fresh } : item;
+          })
+        );
+      }
+    } catch (e) {
+      // Ignorar errores transitorios de red en refrescos silenciosos
+    } finally {
+      setLoading(false);
+      if (!silent) setRefreshing(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadProducts({ silent: true });
+
+    // 1. Escuchar cambios instantáneos desde el Gestor de Inventario en otra pestaña
+    let channel = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel('tienda_inventory_sync');
+      channel.onmessage = () => loadProducts({ silent: true });
+    }
+
+    const handleStorage = (e) => {
+      if (e.key === 'tienda_inventory_updated') {
+        loadProducts({ silent: true });
+      }
+    };
+
+    // 2. Actualizar al volver a la pestaña de Ventas
+    const handleFocus = () => loadProducts({ silent: true });
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        loadProducts({ silent: true });
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    // 3. Sincronización automática silenciosa cada 30s (para cambios hechos desde otro PC o celular)
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadProducts({ silent: true });
+      }
+    }, 30000);
+
+    return () => {
+      if (channel) channel.close();
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      clearInterval(interval);
+    };
+  }, [loadProducts]);
 
   // Focus automático en el input de peso cuando abre el modal
   useEffect(() => {
@@ -365,6 +428,15 @@ export default function POS() {
         <div style={{ background: 'white', padding: '14px 20px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
           <h2 style={{ margin: 0, fontSize: '1.2rem', color: '#0f172a', fontWeight: '800' }}>🏪 Tienda Donde Juancho · POS</h2>
           <div style={{ display: 'flex', gap: '8px' }}>
+            <button
+              className="btn"
+              onClick={() => loadProducts({ silent: false })}
+              disabled={refreshing}
+              title="Actualizar inventario ahora"
+              style={{ background: '#f8fafc', color: '#475569', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+            >
+              {refreshing ? '⏳' : '🔄'}
+            </button>
             <button className="btn" onClick={() => setPendingListModal(true)} style={{ background: openTickets.length > 0 ? '#eff6ff' : '#f8fafc', color: openTickets.length > 0 ? '#2563eb' : '#64748b', border: `1px solid ${openTickets.length > 0 ? '#bfdbfe' : '#cbd5e1'}`, fontSize: '0.85rem', fontWeight: openTickets.length > 0 ? '700' : 'normal' }}>
               📋 Pendientes {openTickets.length > 0 && `(${openTickets.length})`}
             </button>

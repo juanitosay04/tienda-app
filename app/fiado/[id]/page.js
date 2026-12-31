@@ -79,7 +79,7 @@ export default function CustomerDetail() {
   useEffect(() => { if (weightModal.open && weightRef.current) setTimeout(() => weightRef.current?.focus(), 80); }, [weightModal.open]);
 
   useEffect(() => {
-    if (posModal && allProducts.length === 0) {
+    if (posModal) {
       fetch('/api/products?t=' + Date.now(), { cache: 'no-store' })
         .then(r => r.json()).then(d => setAllProducts(Array.isArray(d) ? d : []));
     }
