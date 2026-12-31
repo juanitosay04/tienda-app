@@ -151,7 +151,15 @@ const initialProducts = [
   { category: 'Aseo Personal', name: 'Shampoo AOR Cebolla 500ml', price: 24500 },
   { category: 'Aseo Personal', name: 'Shampoo AOR Argán 500ml', price: 24500 },
   { category: 'Aseo del Hogar', name: 'Aromax Lavanda 180ml', price: 2000 },
-  { category: 'Despensa y Abarrotes', name: 'Sardina Paketi Tomate 155gr', price: 3300 }
+  { category: 'Despensa y Abarrotes', name: 'Sardina Paketi Tomate 155gr', price: 3300 },
+  { category: 'Dulces y Paquetes', name: 'Popeta Caramel', price: 2500 },
+  { category: 'Aseo Personal', name: 'Acondicionador AOR Argán 500ml', price: 25000 },
+  { category: 'Despensa y Abarrotes', name: 'Maggi Sopa Costilla Fideo 65g', price: 2500 },
+  { category: 'Despensa y Abarrotes', name: 'Maggi Crema de Pollo 61g', price: 4500 },
+  { category: 'Despensa y Abarrotes', name: 'Maggi Crema Pollo Champiñones 60g', price: 4500 },
+  { category: 'Despensa y Abarrotes', name: 'Maggi Crema Marinera 56g', price: 4500 },
+  { category: 'Despensa y Abarrotes', name: 'Maggi Sopa Gallina con Fideos 52g', price: 2500 },
+  { category: 'Despensa y Abarrotes', name: 'Maggi Sopa Sancocho 60g', price: 3000 }
 ]
 
 async function main() {
